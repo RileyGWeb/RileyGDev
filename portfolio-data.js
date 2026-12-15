@@ -2,6 +2,7 @@
 window.portfolioData = {
     birthDate: new Date(1997, 9, 14), // Oct 14, 1997
     age: 0,
+    timeOfDay: 'day', // morning / afternoon / evening / night, from the visitor's local clock
     letters: [
         { letter: 'R', delay: '200ms' },
         { letter: 'I', delay: '400ms' },
@@ -322,6 +323,7 @@ Laravel 12 with Sanctum and PostgreSQL on the backend, Next.js 16, React 19, Typ
 
         // Compute current age from birth date, so it never goes stale
         this.age = this.calculateAge(this.birthDate);
+        this.updateTimeOfDay();
 
         // Initialize routing
         this.handleRoute();
@@ -350,6 +352,13 @@ Laravel 12 with Sanctum and PostgreSQL on the backend, Next.js 16, React 19, Typ
         window.addEventListener('scroll', handleScroll);
         window.addEventListener('wheel', handleWheel);
     },
+    updateTimeOfDay() {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) this.timeOfDay = 'morning';
+        else if (hour >= 12 && hour < 17) this.timeOfDay = 'afternoon';
+        else if (hour >= 17 && hour < 21) this.timeOfDay = 'evening';
+        else this.timeOfDay = 'night';
+    },
     calculateAge(birthDate) {
         const today = new Date();
         let age = today.getFullYear() - birthDate.getFullYear();
@@ -370,6 +379,7 @@ Laravel 12 with Sanctum and PostgreSQL on the backend, Next.js 16, React 19, Typ
 
         switch(hash) {
             case 'about':
+                this.updateTimeOfDay();
                 this.showAboutPage = true;
                 break;
             case 'contact':
@@ -438,6 +448,7 @@ Laravel 12 with Sanctum and PostgreSQL on the backend, Next.js 16, React 19, Typ
         this.showMyWork = false;
     },
     openAboutPage() {
+        this.updateTimeOfDay();
         this.showAboutPage = true;
     },
     openContactPage() {
